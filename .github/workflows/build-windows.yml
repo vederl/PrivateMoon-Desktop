@@ -1,0 +1,106 @@
+name: Build PrivateMoon Windows Desktop
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: Windows x64 (Release)
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    env:
+      PREPARE_PATH: "Telegram/build/prepare/prepare.py"
+
+    defaults:
+      run:
+        shell: cmd
+
+    steps:
+      - name: Prepare directories
+        run: |
+          mkdir %userprofile%\TBuild\Libraries
+          mklink /d %GITHUB_WORKSPACE%\TBuild %userprofile%\TBuild
+          echo TBUILD=%GITHUB_WORKSPACE%\TBuild>>%GITHUB_ENV%
+          echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries\win64>>%GITHUB_ENV%
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          path: TBuild\PrivateMoon-Desktop
+
+      - name: Setup cache key
+        shell: bash
+        run: |
+          DOCPATH=$TBUILD/PrivateMoon-Desktop/docs/building-win.md
+          SDK="$(grep "SDK version" $DOCPATH | sed -r 's/.*\*\*(.*)\*\* SDK version.*/\1/')"
+          echo "SDK=$SDK" >> $GITHUB_ENV
+          echo "$(sha256sum $TBUILD/PrivateMoon-Desktop/$PREPARE_PATH | awk '{ print $1 }')" > CACHE_KEY.txt
+          echo "$SDK" >> CACHE_KEY.txt
+          echo "CACHE_KEY=$(sha256sum CACHE_KEY.txt | awk '{ print $1 }')" >> $GITHUB_ENV
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        name: MSVC x64 Dev Cmd
+        with:
+          arch: x64
+
+      - name: NuGet sources
+        run: |
+          nuget sources Disable -Name "Microsoft Visual Studio Offline Packages" 2>nul || exit 0
+          nuget sources Add -Source https://api.nuget.org/v3/index.json & exit 0
+
+      - name: Restore Libraries cache
+        id: cache-libs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.LibrariesPath }}
+            ${{ env.TBUILD }}\ThirdParty
+          key: win-rel-libs-${{ env.CACHE_KEY }}-v1
+          restore-keys: win-rel-libs-
+
+      - name: Prepare Libraries
+        shell: pwsh
+        run: |
+          cd "$env:TBUILD\PrivateMoon-Desktop"
+          & Telegram\build\prepare\win.bat silent
+          if ($LASTEXITCODE -ne 0) {
+            $we = "$env:LibrariesPath\wallet-engine\Cargo.toml"
+            if (Test-Path $we) {
+              Write-Host "Patching yanked serde in wallet-engine/Cargo.toml..."
+              (Get-Content $we -Raw) -replace '=1\.0\.229', '^1.0.229' | Set-Content $we -NoNewline
+              & Telegram\build\prepare\win.bat silent
+            }
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Configure & Build Release
+        run: |
+          cd %TBUILD%\PrivateMoon-Desktop\Telegram
+          call configure.bat x64 ^
+            -D TDESKTOP_API_ID=17349 ^
+            -D TDESKTOP_API_HASH=344583e45741c457fe1862106095a5eb ^
+            -D CMAKE_CONFIGURATION_TYPES=Release ^
+            -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded ^
+            -D DESKTOP_APP_SPECIAL_TARGET=win64 ^
+            -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF ^
+            -D OWPENGRAM_BUILD=0
+          if errorlevel 1 exit /b 1
+          cmake --build ..\out --config Release --target Telegram --parallel
+          if errorlevel 1 exit /b 1
+
+      - name: Package EXE
+        shell: pwsh
+        run: |
+          $out = "$env:TBUILD\PrivateMoon-Desktop\out\Release"
+          Get-ChildItem $out -Filter *.exe
+          New-Item -ItemType Directory -Force -Path "$env:GITHUB_WORKSPACE\dist" | Out-Null
+          Copy-Item "$out\*.exe" "$env:GITHUB_WORKSPACE\dist\" -Force
+
+      - name: Upload Windows EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrivateMoon-Windows-x64
+          path: dist/*.exe
