@@ -64,13 +64,14 @@ jobs:
       - name: Prepare Libraries
         shell: pwsh
         run: |
-          $jomDir = "$env:TBUILD\ThirdParty\jom"
-          if (-not (Test-Path "$jomDir\jom.exe")) {
-            New-Item -ItemType Directory -Force -Path $jomDir | Out-Null
-            Invoke-WebRequest -Uri "https://download.qt.io/official_releases/jom/jom_1_1_4.zip" -OutFile "$env:RUNNER_TEMP\jom.zip"
-            Expand-Archive -Path "$env:RUNNER_TEMP\jom.zip" -DestinationPath $jomDir -Force
-          }
-          $env:PATH = "$jomDir;$env:PATH" 
+          $jomDir = "C:\jom"
+          New-Item -ItemType Directory -Force -Path $jomDir | Out-Null
+          Invoke-WebRequest -Uri "https://download.qt.io/official_releases/jom/jom_1_1_4.zip" -OutFile "$env:RUNNER_TEMP\jom.zip"
+          Expand-Archive -Path "$env:RUNNER_TEMP\jom.zip" -DestinationPath $jomDir -Force
+          $jomExe = Get-ChildItem -Path $jomDir -Filter "jom.exe" -Recurse | Select-Object -First 1
+          if (-not $jomExe) { throw "jom.exe not found after extract!" }
+          $env:PATH = "$($jomExe.DirectoryName);$env:PATH"
+          Add-Content -Path $env:GITHUB_PATH -Value $jomExe.DirectoryName 
           cd "$env:TBUILD\PrivateMoon-Desktop"
           & Telegram\build\prepare\win.bat silent
           if ($LASTEXITCODE -ne 0) {
