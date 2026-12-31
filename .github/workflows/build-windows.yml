@@ -71,7 +71,9 @@ jobs:
           $jomExe = Get-ChildItem -Path $jomDir -Filter "jom.exe" -Recurse | Select-Object -First 1
           if (-not $jomExe) { throw "jom.exe not found after extract!" }
           $env:PATH = "$($jomExe.DirectoryName);$env:PATH"
-          Add-Content -Path $env:GITHUB_PATH -Value $jomExe.DirectoryName 
+          Add-Content -Path $env:GITHUB_PATH -Value $jomExe.DirectoryName
+          $posixLib = "/" + $env:LibrariesPath.Substring(0,1).ToLower() + $env:LibrariesPath.Substring(2).Replace("\", "/") + "/local/lib/pkgconfig"
+          $env:PKG_CONFIG_PATH = $posixLib 
           cd "$env:TBUILD\PrivateMoon-Desktop"
           & Telegram\build\prepare\win.bat silent
           if ($LASTEXITCODE -ne 0) {
