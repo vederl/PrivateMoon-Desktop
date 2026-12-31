@@ -64,6 +64,7 @@ jobs:
       - name: Prepare Libraries
         shell: pwsh
         run: |
+          $env:PATH = "$env:TBUILD\ThirdParty\jom;$env:PATH" 
           cd "$env:TBUILD\PrivateMoon-Desktop"
           & Telegram\build\prepare\win.bat silent
           if ($LASTEXITCODE -ne 0) {
