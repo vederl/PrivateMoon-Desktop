@@ -106,7 +106,7 @@ jobs:
             -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF ^
             -D OWPENGRAM_BUILD=0
           if errorlevel 1 exit /b 1
-          msbuild ..\out\Telegram.sln /t:Telegram /p:Configuration=Release /m:1 /p:CL_MPCount=1 /p:UseMultiToolTask=false /nr:false /v:minimal
+          msbuild ..\out\Telegram.sln /t:Telegram /p:Configuration=Release /m:2 /nr:false /nr:false /v:minimal
           if errorlevel 1 exit /b 1
 
       - name: Package EXE
