@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "settings/sections/settings_main.h"
+#include "settings/sections/settings_privatemoon.h"
 
 #include "settings/settings_common_session.h"
 
@@ -377,6 +378,13 @@ void BuildSectionButtons(SectionBuilder &builder) {
 			.keywords = { u"profile"_q, u"edit"_q, u"information"_q },
 		});
 	}
+
+	builder.addSectionButton({
+		.title = rpl::single(u"Кастомизации PrivateMoon"_q),
+		.targetSection = PrivateMoonId(),
+		.icon = { &st::menuIconPalette },
+		.keywords = { u"glass"_q, u"privatemoon"_q, u"custom"_q },
+	});
 
 	builder.addSectionButton({
 		.title = tr::lng_settings_section_notify(),

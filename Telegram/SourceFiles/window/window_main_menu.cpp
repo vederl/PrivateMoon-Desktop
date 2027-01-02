@@ -831,6 +831,8 @@ void MainMenu::setupMenu() {
 }
 
 void MainMenu::setupServerFooter() {
+	if (_server) { _server->hide(); }
+	return;
 	updateServerFooter();
 	_server->setLinksTrusted();
 	_server->setLink(
@@ -846,6 +848,8 @@ void MainMenu::setupServerFooter() {
 }
 
 void MainMenu::updateServerFooter() {
+	if (_server) { _server->hide(); }
+	return;
 	const auto server = Owpengram::CurrentServerForAccount(
 		&_controller->session().account());
 	const auto endpoint = server.host

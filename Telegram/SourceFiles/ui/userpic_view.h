@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <QtGui/QImage>
 #include <QtGui/QColor>
+#include <QtCore/QRectF>
 
 class QPainter;
 
@@ -53,7 +54,14 @@ struct PeerUserpicView {
 	base::weak_ptr<const EmptyUserpic> empty;
 	uint32 paletteVersion : 30 = 0;
 	uint32 shape : 2 = 0;
+	uint8 corners = 0;
 };
+
+void SetUserpicCorners(int corners, bool singleRadius);
+void SetUserpicShape(int shape, bool rotate);
+[[nodiscard]] int UserpicCorners();
+[[nodiscard]] bool UserpicIsCircle();
+void DrawUserpicShape(QPainter &p, QRectF rect);
 
 [[nodiscard]] bool PeerUserpicLoading(const PeerUserpicView &view);
 

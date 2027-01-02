@@ -2001,6 +2001,31 @@ PRIVATE
     settings/sections/settings_local_passcode.h
     settings/sections/settings_local_storage.cpp
     settings/sections/settings_local_storage.h
+    settings/sections/settings_privatemoon.cpp
+    settings/sections/settings_privatemoon.h
+    extera/extera_config.cpp
+    extera/extera_config.h
+    extera/maw_motion.h
+    extera/exd_md3.cpp
+    extera/exd_md3.h
+    extera/maw_glass.cpp
+    extera/maw_glass.h
+    extera/maw_optimization.cpp
+    extera/maw_optimization.h
+    extera/maw_live_wallpapers.cpp
+    extera/maw_live_wallpapers.h
+    extera/maw_studio_bg.cpp
+    extera/maw_studio_bg.h
+    extera/maw_video_bg.cpp
+    extera/maw_video_bg.h
+    extera/maw_music_island.cpp
+    extera/maw_music_island.h
+    extera/maw_quick_chats_bar.cpp
+    extera/maw_quick_chats_bar.h
+    extera/maw_side_rail.cpp
+    extera/maw_side_rail.h
+    extera/exd_cats_on_composer.cpp
+    extera/exd_cats_on_composer.h
     settings/sections/settings_main.cpp
     settings/sections/settings_main.h
     settings/settings_recent_searches.cpp

@@ -6,6 +6,10 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "mainwidget.h"
+#include "extera/extera_config.h"
+#include "extera/maw_glass.h"
+#include "extera/maw_music_island.h"
+#include "extera/maw_quick_chats_bar.h"
 
 #include "api/api_updates.h"
 #include "api/api_views.h"
@@ -358,7 +362,23 @@ MainWidget::MainWidget(
 		) | filter(false) | rpl::to_empty,
 		Core::App().settings().thirdColumnWidthChanges() | rpl::to_empty
 	) | rpl::on_next([=] {
+		_quickChatsBar = base::make_unique_q<Maw::QuickChatsBar::Widget>(
+		this,
+		_controller);
+	_quickChatsBar->layoutChanged(
+	) | rpl::on_next([=] {
 		updateControlsGeometry();
+	}, lifetime());
+
+	_musicIsland = base::make_unique_q<Maw::MusicIsland::Widget>(
+		this,
+		_controller);
+	_musicIsland->layoutChanged(
+	) | rpl::on_next([=] {
+		updateControlsGeometry();
+	}, lifetime());
+
+	updateControlsGeometry();
 	}, lifetime());
 
 	Core::App().settings().thirdSectionInfoEnabledValue(
@@ -2435,6 +2455,9 @@ void MainWidget::orderWidgets() {
 	if (_player) {
 		_player->raise();
 	}
+	if (_musicIsland && _musicIsland->isActive()) {
+		_musicIsland->raiseWithOverlay();
+	}
 	if (_exportTopBar) {
 		_exportTopBar->raise();
 	}
@@ -2842,6 +2865,22 @@ void MainWidget::updateControlsGeometry() {
 			_contentScrollAddToY);
 	}
 	refreshResizeAreas();
+	if (_quickChatsBar && !_quickChatsBar->isHidden()) {
+		const auto qh = _quickChatsBar->desiredHeight();
+		_quickChatsBar->setGeometry(0, height() - qh, width(), qh);
+		_quickChatsBar->raise();
+	}
+	if (_musicIsland && _history) {
+		const auto mainRect = QRect(
+			_history->x(),
+			getMainSectionTop(),
+			_history->width(),
+			height() - getMainSectionTop());
+		_musicIsland->updateAnchor(mainRect, st::topBarHeight);
+		if (_musicIsland->isActive()) {
+			_musicIsland->raiseWithOverlay();
+		}
+	}
 	if (_player) {
 		_player->entity()->updateDropdownsGeometry();
 	}

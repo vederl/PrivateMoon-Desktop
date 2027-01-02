@@ -375,6 +375,8 @@ private:
 	object_ptr<Media::Player::Panel> _playerPlaylist;
 
 	base::unique_qptr<Window::HistoryHider> _hider;
+	base::unique_qptr<Maw::QuickChatsBar::Widget> _quickChatsBar;
+	base::unique_qptr<Maw::MusicIsland::Widget> _musicIsland;
 	std::vector<std::unique_ptr<StackItem>> _stack;
 
 	int _playerHeight = 0;

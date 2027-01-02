@@ -6,6 +6,9 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/section_widget.h"
+#include "extera/maw_glass.h"
+#include "extera/maw_video_bg.h"
+#include "extera/maw_music_island.h"
 
 #include "mainwidget.h"
 #include "mainwindow.h"
@@ -380,6 +383,22 @@ void SectionWidget::PaintBackground(
 		QRect clip,
 		bool paused) {
 	auto p = QPainter(widget);
+	const auto origClip = clip;
+	if (Maw::VideoBg::Paint(p, widget, clip, false)) {
+		Maw::MusicIsland::PaintLyricsWallpaper(p, widget, origClip);
+		return;
+	}
+	if (Maw::Glass::ShouldUseAtmosphericWallpaper()) {
+		p.save();
+		if (fromy) {
+			p.translate(0, fromy);
+			clip = clip.translated(0, -fromy);
+		}
+		Maw::Glass::PaintWallpaperSlice(p, widget, clip, false);
+		p.restore();
+		Maw::MusicIsland::PaintLyricsWallpaper(p, widget, origClip);
+		return;
+	}
 	if (fromy) {
 		p.translate(0, fromy);
 		clip = clip.translated(0, -fromy);

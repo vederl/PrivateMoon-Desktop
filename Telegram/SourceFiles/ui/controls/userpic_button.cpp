@@ -7,6 +7,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "ui/controls/userpic_button.h"
 
+#include "ui/userpic_view.h"
+#include "extera/maw_glass.h"
+
 #include "apiwrap.h"
 #include "api/api_peer_photo.h"
 #include "ui/effects/upload_progress_overlay.h"

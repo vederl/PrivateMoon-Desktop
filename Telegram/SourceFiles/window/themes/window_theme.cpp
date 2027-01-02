@@ -6,6 +6,8 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/themes/window_theme.h"
+#include "extera/maw_glass.h"
+#include "extera/maw_video_bg.h"
 
 #include "window/themes/window_theme_preview.h"
 #include "window/themes/window_themes_chat.h"
@@ -792,7 +794,9 @@ void ChatBackground::set(const Data::WallPaper &paper, QImage image) {
 	_updates.fire({ BackgroundUpdate::Type::New, tile() }); // delayed?
 	if (needResetAdjustable) {
 		_updates.fire({ BackgroundUpdate::Type::TestingTheme, tile() });
-		_updates.fire({ BackgroundUpdate::Type::ApplyingTheme, tile() });
+		Maw::Glass::InvalidateCache();
+	Maw::VideoBg::ClearCaches();
+	_updates.fire({ BackgroundUpdate::Type::ApplyingTheme, tile() });
 	}
 	checkUploadWallPaper();
 }
