@@ -95,7 +95,7 @@ jobs:
       - name: Trim Libraries temp files for cache & disk
         shell: bash
         run: |
-          find "$LibrariesPath" "(" "(" ! "(" -name "*.lib" -o -name "*.a" -o -name "*.exe" -o -name "*.dll" -o -name "*.pdb" -o -name "*.h" -o -name "*.hpp" -o -name "*.inc" -o -name "*.cmake" -o -name "*.pc" -o -path "*/include/*" -o -path "*/cache_keys/*" -o -path "*/patches/*" -o -path "*/nv-codec-headers/*" -o -path "*/Qt-*/*" ")" -type f ")" -o -empty ")" -delete || true
+          find "$LibrariesPath" "(" "(" ! "(" -name "*.lib" -o -name "*.a" -o -name "*.exe" -o -name "*.dll" -o -name "*.pdb" -o -name "*.h" -o -name "*.hpp" -o -name "*.inc" -o -name "*.cmake" -o -name "*.pc" -o -path "*/include/*" -o -path "*/cache_keys/*" -o -path "*/patches/*" -o -path "*/nv-codec-headers/*" -o -path "*/Qt-*/*" -o -path "*/tdesktop_rust/out/*" ")" -type f ")" -o -empty ")" -delete || true
           df -h
 
       - name: Save Libraries cache now
@@ -106,6 +106,18 @@ jobs:
             ${{ env.LibrariesPath }}
             ${{ env.TBUILD }}\ThirdParty
           key: ${{ steps.cache-libs.outputs.cache-primary-key }}
+
+      - name: Ensure wallet_engine.cpp exists
+        shell: pwsh
+        run: |
+          $weCpp = "$env:LibrariesPath\tdesktop_rust\out\src\wallet_engine\wallet_engine.cpp"
+          if (-not (Test-Path $weCpp)) {
+            Write-Host "wallet_engine.cpp missing, rebuilding tdesktop_rust..."
+            Remove-Item "$env:LibrariesPath\cache_keys\tdesktop_rust*" -Force -ErrorAction SilentlyContinue
+            cd "$env:TBUILD\PrivateMoon-Desktop"
+            & Telegram\build\prepare\win.bat silent
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
       - name: Configure & Build Release
         run: |
