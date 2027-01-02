@@ -19,6 +19,12 @@ jobs:
         shell: cmd
 
     steps:
+      - name: Free disk space on C drive
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force "C:\Android", "C:\ghcup", "C:\Strawberry\cpan", "C:\ProgramData\chocolatey\lib" -ErrorAction SilentlyContinue
+          Get-PSDrive C, D | Select-Object Name, @{N="FreeGB";E={[math]::Round($_.Free/1GB,1)}}
+
       - name: Prepare directories
         run: |
           mkdir %userprofile%\TBuild\Libraries
@@ -85,6 +91,12 @@ jobs:
             }
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Trim Libraries temp files for cache & disk
+        shell: bash
+        run: |
+          find "$LibrariesPath" "(" "(" ! "(" -name "*.lib" -o -name "*.a" -o -name "*.exe" -o -name "*.dll" -o -name "*.pdb" -o -name "*.h" -o -name "*.hpp" -o -name "*.inc" -o -name "*.cmake" -o -name "*.pc" -o -path "*/include/*" -o -path "*/cache_keys/*" -o -path "*/patches/*" -o -path "*/nv-codec-headers/*" -o -path "*/Qt-*/*" ")" -type f ")" -o -empty ")" -delete || true
+          df -h
 
       - name: Save Libraries cache now
         if: steps.cache-libs.outputs.cache-hit != 'true'
