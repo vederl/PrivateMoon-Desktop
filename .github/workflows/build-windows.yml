@@ -22,7 +22,7 @@ jobs:
       - name: Free disk space on C drive
         shell: pwsh
         run: |
-          Remove-Item -Recurse -Force "C:\Android", "C:\ghcup", "C:\Strawberry\cpan", "C:\ProgramData\chocolatey\lib" -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force "C:\Android", "C:\ghcup", "C:\Strawberry\cpan" -ErrorAction SilentlyContinue
           Get-PSDrive C, D | Select-Object Name, @{N="FreeGB";E={[math]::Round($_.Free/1GB,1)}}
 
       - name: Prepare directories
@@ -118,6 +118,7 @@ jobs:
             -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF ^
             -D OWPENGRAM_BUILD=0
           if errorlevel 1 exit /b 1
+          pwsh -NoProfile -Command "$vcx = '..\\out\\Telegram\\Telegram.vcxproj'; if (Test-Path $vcx) { [xml]$x = Get-Content $vcx; $ns = New-Object System.Xml.XmlNamespaceManager($x.NameTable); $ns.AddNamespace('m', 'http://schemas.microsoft.com/developer/msbuild/2003'); $x.SelectNodes('//m:ClCompile[contains(@Include,\"qrc_\")]', $ns) | ForEach-Object { $e = $x.CreateElement('PrecompiledHeader', 'http://schemas.microsoft.com/developer/msbuild/2003'); $e.InnerText = 'NotUsing'; $_.AppendChild($e) | Out-Null }; $x.Save((Resolve-Path $vcx).Path); Write-Host 'DISABLED_PCH_FOR_QRC' }"
           msbuild ..\out\Telegram.sln /t:Telegram /p:Configuration=Release /m:2 /nr:false /nr:false /v:minimal
           if errorlevel 1 exit /b 1
 
